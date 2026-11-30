@@ -8,7 +8,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
-## Unreleased
+## v0.52.2
 
 - fix: surface a rate-limited installation-token mint as an HTTP response, so a retry round tripper above `githubapp.NewClient` retries the throttled token refresh instead of failing every request in the poll cycle; a 401 or a non-rate-limit 403 still fails fast
 
