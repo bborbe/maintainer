@@ -39,6 +39,10 @@ type Config struct {
 // for ~50 minutes; subsequent calls reuse the cached IAT and refresh it
 // transparently before expiry.
 //
+// A rate-limited token mint is returned as the response of the request that
+// triggered it, so a rate-limit-aware retry round tripper above this client
+// classifies it and retries instead of failing the whole poll cycle.
+//
 // Returns an error if the config is invalid (both PEM and PEMPath set, or
 // neither set; AppID or InstallationID zero) or if the PEM cannot be parsed.
 func NewClient(ctx context.Context, cfg Config) (*http.Client, error) {
@@ -67,7 +71,7 @@ func NewClient(ctx context.Context, cfg Config) (*http.Client, error) {
 	glog.V(2).
 		Infof("githubapp: created client for app_id=%d installation_id=%d", cfg.AppID, cfg.InstallationID)
 
-	return &http.Client{Transport: transport}, nil
+	return &http.Client{Transport: newResponseSurfacingTransport(transport)}, nil
 }
 
 // MintIAT returns a current installation access token as a plain string
