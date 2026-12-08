@@ -8,7 +8,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
-## Unreleased
+## v0.53.0
 
 - feat: add `prReviewer.triggerMode` (`automatic` | `mention`) to `maintainerconfig`, so a repo can opt into reviews that start only on a mention; absent means `automatic`, `ParseStrict` rejects an unknown value, and lenient `Parse` reads an unknown value as not-mention
 
