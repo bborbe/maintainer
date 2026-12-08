@@ -265,6 +265,45 @@ var _ = Describe("Parse", func() {
 		Expect(cfg.Release.AllowFork).To(BeTrue())
 	})
 
+	DescribeTable("prReviewer.triggerMode",
+		func(content string, expected maintainerconfig.TriggerMode, isMention bool) {
+			for _, parse := range []func(context.Context, []byte) (maintainerconfig.MaintainerConfig, error){
+				maintainerconfig.Parse,
+				maintainerconfig.ParseStrict,
+			} {
+				cfg, err := parse(ctx, []byte(content))
+				Expect(err).NotTo(HaveOccurred())
+				Expect(cfg.PrReviewer.TriggerMode).To(Equal(expected))
+				Expect(cfg.PrReviewer.TriggerMode.IsMention()).To(Equal(isMention))
+			}
+		},
+		Entry("absent -> empty, not mention",
+			"prReviewer:\n  autoApprove: true\n",
+			maintainerconfig.TriggerMode(""), false),
+		Entry("automatic -> not mention",
+			"prReviewer:\n  triggerMode: automatic\n",
+			maintainerconfig.AutomaticTriggerMode, false),
+		Entry("mention -> mention",
+			"prReviewer:\n  autoApprove: true\n  triggerMode: mention\n",
+			maintainerconfig.MentionTriggerMode, true),
+	)
+
+	It("Parse keeps an unknown triggerMode and reads it as not mention", func() {
+		// Fleet tolerance: one repo's typo must not fail the watcher's read,
+		// and it must not switch that repo's reviews off either.
+		cfg, err := maintainerconfig.Parse(ctx, []byte("prReviewer:\n  triggerMode: mentoin\n"))
+		Expect(err).NotTo(HaveOccurred())
+		Expect(cfg.PrReviewer.TriggerMode).To(Equal(maintainerconfig.TriggerMode("mentoin")))
+		Expect(cfg.PrReviewer.TriggerMode.IsMention()).To(BeFalse())
+	})
+
+	It("ParseStrict rejects an unknown triggerMode", func() {
+		_, err := maintainerconfig.ParseStrict(ctx, []byte("prReviewer:\n  triggerMode: mentoin\n"))
+		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(ContainSubstring("validate .maintainer.yaml"))
+		Expect(err.Error()).To(ContainSubstring(`unknown prReviewer.triggerMode 'mentoin'`))
+	})
+
 	It("ParseStrict no longer rejects a typo'd top-level namespace", func() {
 		// The accepted cost of forward compatibility, pinned so it is a
 		// decision rather than a surprise: a misspelled NAMESPACE is

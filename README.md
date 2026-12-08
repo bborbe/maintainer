@@ -72,6 +72,7 @@ release:
   allowMajorBump: false  # github-releaser-agent needs explicit opt-in for major bumps
 prReviewer:
   autoApprove: true      # github-pr-review-agent's APPROVE counts toward the merge gate
+  triggerMode: automatic # or `mention`: github-pr-watcher reviews only when asked in the PR body or a comment
 goUpdate:
   autoUpdate: true       # github-update-go-watcher may open a Go-version-bump PR
 autoMerge:
