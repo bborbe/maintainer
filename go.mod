@@ -3,9 +3,11 @@ module github.com/bborbe/maintainer
 go 1.27.4
 
 require (
+	github.com/bborbe/collection v1.21.9
 	github.com/bborbe/cqrs v0.6.18
 	github.com/bborbe/errors v1.7.1
 	github.com/bborbe/http v1.28.2
+	github.com/bborbe/validation v1.5.12
 	github.com/bradleyfalzon/ghinstallation/v2 v2.19.0
 	github.com/golang/glog v1.2.5
 	github.com/onsi/ginkgo/v2 v2.35.0
@@ -16,7 +18,6 @@ require (
 require (
 	github.com/IBM/sarama v1.62.0 // indirect
 	github.com/Masterminds/semver/v3 v3.5.0 // indirect
-	github.com/bborbe/collection v1.21.9 // indirect
 	github.com/bborbe/k8s v1.17.0 // indirect
 	github.com/bborbe/kafka v1.30.5 // indirect
 	github.com/bborbe/kv v1.21.31 // indirect
@@ -27,7 +28,6 @@ require (
 	github.com/bborbe/sentry v1.11.1 // indirect
 	github.com/bborbe/strimzi v1.9.1 // indirect
 	github.com/bborbe/time v1.27.30 // indirect
-	github.com/bborbe/validation v1.5.12 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect

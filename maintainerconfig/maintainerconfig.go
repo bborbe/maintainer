@@ -10,6 +10,7 @@
 //	  autoRelease: true     # github-release watcher gate
 //	prReviewer:
 //	  autoApprove: true     # pr-reviewer agent gate
+//	  triggerMode: mention  # github-pr-watcher: review only on a mention (default automatic)
 //	goUpdate:
 //	  autoUpdate: true      # github-update-go-watcher gate
 //	autoMerge:
@@ -54,7 +55,9 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/bborbe/collection"
 	"github.com/bborbe/errors"
+	"github.com/bborbe/validation"
 	"github.com/golang/glog"
 	"gopkg.in/yaml.v3"
 )
@@ -124,8 +127,64 @@ type ReleaseConfig struct {
 // PrReviewerConfig is the `prReviewer:` namespace. AutoApprove=true means
 // "post an approving review on an approve verdict"; absence/false means
 // comment-only.
+//
+// TriggerMode selects what starts a review on this repo. Absent or
+// `automatic` keeps the default: every push to a PR is reviewed. `mention`
+// makes the github-pr-watcher review a PR only when a trusted author asks for
+// it by mentioning the reviewer in the PR body or a comment.
+//
+// An unknown value is rejected by ParseStrict. Lenient Parse keeps it as
+// written and IsMention reports false for it, so a typo falls back to
+// automatic reviews rather than silently switching a repo's reviews off.
 type PrReviewerConfig struct {
-	AutoApprove bool `yaml:"autoApprove"`
+	AutoApprove bool        `yaml:"autoApprove"`
+	TriggerMode TriggerMode `yaml:"triggerMode"`
+}
+
+const (
+	// AutomaticTriggerMode reviews every push to a PR. It is the default
+	// when the key is absent.
+	AutomaticTriggerMode TriggerMode = "automatic"
+	// MentionTriggerMode reviews a PR only on an explicit mention.
+	MentionTriggerMode TriggerMode = "mention"
+)
+
+// AvailableTriggerModes lists every value `prReviewer.triggerMode` accepts.
+var AvailableTriggerModes = TriggerModes{
+	AutomaticTriggerMode,
+	MentionTriggerMode,
+}
+
+// TriggerMode is the `prReviewer.triggerMode` value.
+type TriggerMode string
+
+// String returns the mode as written in `.maintainer.yaml`.
+func (t TriggerMode) String() string {
+	return string(t)
+}
+
+// IsMention reports whether reviews start only on a mention. The empty value
+// and every unknown value report false.
+func (t TriggerMode) IsMention() bool {
+	return t == MentionTriggerMode
+}
+
+// Validate returns an error for a value that is not one of
+// AvailableTriggerModes. The empty value is invalid here; a caller that
+// accepts an absent key checks for it first.
+func (t TriggerMode) Validate(ctx context.Context) error {
+	if !AvailableTriggerModes.Contains(t) {
+		return errors.Wrapf(ctx, validation.Error, "unknown prReviewer.triggerMode '%s'", t)
+	}
+	return nil
+}
+
+// TriggerModes is a list of trigger modes.
+type TriggerModes []TriggerMode
+
+// Contains reports whether the list holds the given mode.
+func (t TriggerModes) Contains(mode TriggerMode) bool {
+	return collection.Contains(t, mode)
 }
 
 // GoUpdateConfig is the `goUpdate:` namespace. AutoUpdate=true is the
@@ -229,6 +288,11 @@ func parseInternal(
 	}
 	if err := dec.Decode(&cfg); err != nil {
 		return MaintainerConfig{}, errors.Wrap(ctx, err, "unmarshal .maintainer.yaml")
+	}
+	if strict && cfg.PrReviewer.TriggerMode != "" {
+		if err := cfg.PrReviewer.TriggerMode.Validate(ctx); err != nil {
+			return MaintainerConfig{}, errors.Wrap(ctx, err, "validate .maintainer.yaml")
+		}
 	}
 	return cfg, nil
 }
