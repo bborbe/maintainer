@@ -8,6 +8,10 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
+## Unreleased
+
+- chore: update Go to 1.27.5 and github.com/bborbe/collection to v1.21.10, github.com/bborbe/cqrs to v0.6.19, github.com/bborbe/errors to v1.7.2, github.com/bborbe/http to v1.29.0, github.com/bborbe/validation to v1.5.13, github.com/onsi/ginkgo/v2 to v2.36.0, github.com/onsi/gomega to v1.45.0
+
 ## v0.53.0
 
 - feat: add `prReviewer.triggerMode` (`automatic` | `mention`) to `maintainerconfig`, so a repo can opt into reviews that start only on a mention; absent means `automatic`, `ParseStrict` rejects an unknown value, and lenient `Parse` reads an unknown value as not-mention
