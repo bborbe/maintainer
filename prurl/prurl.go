@@ -22,6 +22,8 @@ const (
 	PlatformGitHub Platform = "github"
 	// PlatformBitbucket represents Bitbucket Server.
 	PlatformBitbucket Platform = "bitbucket"
+	// PlatformForgejo represents Forgejo (Gitea-compatible).
+	PlatformForgejo Platform = "forgejo"
 )
 
 // PRInfo contains parsed information from a pull request URL.
@@ -39,6 +41,7 @@ type PRInfo struct {
 // Supports:
 //   - GitHub: https://github.com/{owner}/{repo}/pull/{number}
 //   - Bitbucket Server: https://{host}/projects/{project}/repos/{repo}/pull-requests/{number}[/overview]
+//   - Forgejo (Gitea-compatible): https://{host}/{owner}/{repo}/pulls/{number}
 //
 // Returns error for unrecognized URL patterns or non-HTTPS URLs.
 func ParsePRURL(ctx context.Context, rawURL string) (*PRInfo, error) {
@@ -63,6 +66,11 @@ func ParsePRURL(ctx context.Context, rawURL string) (*PRInfo, error) {
 	// Try Bitbucket Server pattern (any non-github.com host with /projects/ path)
 	if strings.Contains(u.Path, "/projects/") {
 		return parseBitbucket(ctx, rawURL, u)
+	}
+
+	// Try Forgejo (Gitea-compatible) pattern (any host with /pulls/ path)
+	if strings.Contains(u.Path, "/pulls/") {
+		return parseForgejo(ctx, rawURL, u)
 	}
 
 	return nil, errors.Errorf(ctx, "unsupported URL format: %s", rawURL)
@@ -157,6 +165,49 @@ func parseBitbucket(ctx context.Context, rawURL string, u *url.URL) (*PRInfo, er
 		Host:     u.Host,
 		Owner:    project, // Use project as owner equivalent
 		Project:  project,
+		Repo:     repo,
+		Number:   number,
+		RepoURL:  repoURL,
+	}, nil
+}
+
+// parseForgejo parses a Forgejo (Gitea-compatible) PR URL.
+// Expected format: https://{host}/{owner}/{repo}/pulls/{number}
+func parseForgejo(ctx context.Context, rawURL string, u *url.URL) (*PRInfo, error) {
+	// Parse path: /{owner}/{repo}/pulls/{number}
+	path := strings.TrimSuffix(u.Path, "/")
+	parts := strings.Split(strings.TrimPrefix(path, "/"), "/")
+
+	// Expected: [{owner}, {repo}, pulls, {number}]
+	if len(parts) != 4 {
+		return nil, errors.Errorf(ctx, "unsupported URL format: %s", rawURL)
+	}
+
+	owner := parts[0]
+	repo := parts[1]
+	pullKeyword := parts[2]
+	numberStr := parts[3]
+
+	if owner == "" || repo == "" {
+		return nil, errors.Errorf(ctx, "unsupported URL format: %s", rawURL)
+	}
+
+	if pullKeyword != "pulls" {
+		return nil, errors.Errorf(ctx, "unsupported URL format: %s", rawURL)
+	}
+
+	number, err := strconv.Atoi(numberStr)
+	if err != nil {
+		return nil, errors.Errorf(ctx, "unsupported URL format: %s", rawURL)
+	}
+
+	repoURL := fmt.Sprintf("https://%s/%s/%s", u.Host, owner, repo)
+
+	return &PRInfo{
+		Platform: PlatformForgejo,
+		Host:     u.Host,
+		Owner:    owner,
+		Project:  "", // Forgejo has no Bitbucket-style project
 		Repo:     repo,
 		Number:   number,
 		RepoURL:  repoURL,

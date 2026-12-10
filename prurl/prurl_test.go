@@ -367,4 +367,72 @@ var _ = Describe("Parse", func() {
 			})
 		})
 	})
+
+	Context("Forgejo URLs", func() {
+		Context("with valid Forgejo PR URL", func() {
+			BeforeEach(func() {
+				rawURL = "https://forgejo.seibert.tools/data/cdb-config/pulls/32"
+			})
+
+			It("returns no error", func() {
+				Expect(err).To(BeNil())
+			})
+
+			It("extracts platform correctly", func() {
+				Expect(info.Platform).To(Equal(prurl.PlatformForgejo))
+			})
+
+			It("extracts host correctly", func() {
+				Expect(info.Host).To(Equal("forgejo.seibert.tools"))
+			})
+
+			It("extracts owner correctly", func() {
+				Expect(info.Owner).To(Equal("data"))
+			})
+
+			It("has empty project for Forgejo", func() {
+				Expect(info.Project).To(Equal(""))
+			})
+
+			It("extracts repo correctly", func() {
+				Expect(info.Repo).To(Equal("cdb-config"))
+			})
+
+			It("extracts PR number correctly", func() {
+				Expect(info.Number).To(Equal(32))
+			})
+
+			It("constructs repo URL correctly", func() {
+				Expect(info.RepoURL).To(Equal("https://forgejo.seibert.tools/data/cdb-config"))
+			})
+		})
+
+		Context("with trailing slash", func() {
+			BeforeEach(func() {
+				rawURL = "https://forgejo.seibert.tools/data/cdb-config/pulls/32/"
+			})
+
+			It("returns no error", func() {
+				Expect(err).To(BeNil())
+			})
+
+			It("extracts platform correctly", func() {
+				Expect(info.Platform).To(Equal(prurl.PlatformForgejo))
+			})
+		})
+
+		Context("with non-numeric PR number", func() {
+			BeforeEach(func() {
+				rawURL = "https://forgejo.seibert.tools/data/cdb-config/pulls/abc"
+			})
+
+			It("returns error", func() {
+				Expect(err).NotTo(BeNil())
+			})
+
+			It("error contains 'unsupported URL format'", func() {
+				Expect(err.Error()).To(ContainSubstring("unsupported URL format"))
+			})
+		})
+	})
 })
