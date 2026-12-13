@@ -406,3 +406,44 @@ var _ = Describe("Parse", func() {
 		Expect(err.Error()).To(ContainSubstring("not found"))
 	})
 })
+
+var _ = Describe("Changelog marker", func() {
+	var ctx context.Context
+
+	BeforeEach(func() {
+		ctx = context.Background()
+	})
+
+	It("ParseStrict reads the scalar marker", func() {
+		cfg, err := maintainerconfig.ParseStrict(
+			ctx,
+			[]byte("release:\n  autoRelease: true\nchangelog: from-commits\n"),
+		)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(cfg.Changelog).To(Equal("from-commits"))
+		Expect(cfg.Release.AutoRelease).To(BeTrue())
+	})
+
+	It("ParseStrict rejects a nested changelog mapping", func() {
+		// The coding plugin matches the marker on one line
+		// (^[[:space:]]*changelog:[[:space:]]*from-commits), so a nested mapping
+		// would silently stop that match and put the repo back on the
+		// hand-written `## Unreleased` append. Rejecting it here keeps the
+		// schema and the plugin's grep aligned.
+		_, err := maintainerconfig.ParseStrict(
+			ctx,
+			[]byte("changelog:\n  fromCommits: true\n"),
+		)
+		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(ContainSubstring("unmarshal .maintainer.yaml"))
+	})
+
+	It("only the scalar form matches the plugin's one-line grep", func() {
+		pluginGrep := `(?m)^[[:space:]]*changelog:[[:space:]]*from-commits`
+		Expect("changelog: from-commits\n").To(MatchRegexp(pluginGrep))
+		Expect(
+			"release:\n  autoRelease: true\nchangelog: from-commits\n",
+		).To(MatchRegexp(pluginGrep))
+		Expect("changelog:\n  fromCommits: true\n").NotTo(MatchRegexp(pluginGrep))
+	})
+})
