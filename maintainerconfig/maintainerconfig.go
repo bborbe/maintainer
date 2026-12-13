@@ -76,6 +76,13 @@ type MaintainerConfig struct {
 	AutoMerge AutoMergeConfig `yaml:"autoMerge"`
 	// DockerBuild is the release-triggered image build namespace.
 	DockerBuild DockerBuildConfig `yaml:"dockerBuild"`
+	// Changelog is the release-section source marker. It is a scalar
+	// (`changelog: from-commits`), not a nested namespace, because the coding
+	// plugin matches it on a single line — a mapping would stop that match and
+	// silently put the repo back on the hand-written `## Unreleased` append.
+	// Empty and "hand-written" both mean the release cuts from `## Unreleased`;
+	// "from-commits" means the releaser builds the section from commit subjects.
+	Changelog string `yaml:"changelog"`
 }
 
 // ReleaseConfig is the `release:` namespace. AutoRelease=true is the ONLY
