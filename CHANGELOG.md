@@ -8,7 +8,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
-## Unreleased
+## v0.55.0
 
 - feat: add the `changelog` scalar marker to the maintainer config schema — a repo declares `changelog: from-commits` to tell its releaser to build the version section from commit subjects instead of `## Unreleased`; the field is a scalar because the coding plugin matches it on one line, and `ParseStrict` now reads it instead of dropping it as an unknown namespace
 
