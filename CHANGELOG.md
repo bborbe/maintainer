@@ -8,7 +8,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
-## Unreleased
+## v0.56.0
 
 - feat: declare `pushSecret` and `deadlineSeconds` on `DockerBuildConfig` — the release watcher's build config owns both keys and repos write them into `.maintainer.yaml` beside `dockerBuild.autoBuild`, so every strict consumer rejected the whole file as `invalid_config` (three dev releases of `bborbe/go-skeleton` failed this way in December 2026)
 
