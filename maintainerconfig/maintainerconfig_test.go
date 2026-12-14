@@ -447,3 +447,36 @@ var _ = Describe("Changelog marker", func() {
 		Expect("changelog:\n  fromCommits: true\n").NotTo(MatchRegexp(pluginGrep))
 	})
 })
+
+var _ = Describe("DockerBuild fields", func() {
+	var ctx context.Context
+
+	BeforeEach(func() {
+		ctx = context.Background()
+	})
+
+	It("ParseStrict accepts pushSecret and deadlineSeconds", func() {
+		// The release watcher's build config owns these two keys, and repos
+		// write them into .maintainer.yaml alongside dockerBuild.autoBuild.
+		// Without them declared here, every strict consumer — the releaser's
+		// planning step among them — rejects the whole file as invalid_config.
+		cfg, err := maintainerconfig.ParseStrict(
+			ctx,
+			[]byte("dockerBuild:\n  autoBuild: true\n  pushSecret: docker\n  deadlineSeconds: 3600\n"),
+		)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(cfg.DockerBuild.AutoBuild).To(BeTrue())
+		Expect(cfg.DockerBuild.PushSecret).To(Equal("docker"))
+		Expect(cfg.DockerBuild.DeadlineSeconds).To(Equal(3600))
+	})
+
+	It("leaves both fields zero when absent", func() {
+		cfg, err := maintainerconfig.ParseStrict(
+			ctx,
+			[]byte("dockerBuild:\n  autoBuild: true\n"),
+		)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(cfg.DockerBuild.PushSecret).To(BeEmpty())
+		Expect(cfg.DockerBuild.DeadlineSeconds).To(BeZero())
+	})
+})
