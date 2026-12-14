@@ -230,6 +230,13 @@ type AutoMergeConfig struct {
 type DockerBuildConfig struct {
 	AutoBuild    bool     `yaml:"autoBuild"`
 	Destinations []string `yaml:"destinations"`
+	// PushSecret names the dockerconfigjson Secret mounted at
+	// /docker-config for the build Job. Absent means the build arm's own
+	// default (`buildkit-push`).
+	PushSecret string `yaml:"pushSecret"`
+	// DeadlineSeconds is the build Job's activeDeadlineSeconds. Absent means
+	// the build arm's own default (3600).
+	DeadlineSeconds int `yaml:"deadlineSeconds"`
 }
 
 // Parse unmarshals a `.maintainer.yaml` document leniently (unknown fields
