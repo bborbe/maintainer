@@ -10,6 +10,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
 
+- docs: use the new maintainer-dev path in verifying-specs
 - docs: point verifying-specs at the new code and vault paths
 
 ## v0.56.0
