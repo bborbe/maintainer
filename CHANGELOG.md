@@ -8,7 +8,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards-compatible manner, and
 * PATCH version when you make backwards-compatible bug fixes.
 
-## Unreleased
+## v0.56.1
 
 - docs: use the new maintainer-dev path in verifying-specs
 - docs: point verifying-specs at the new code and vault paths
