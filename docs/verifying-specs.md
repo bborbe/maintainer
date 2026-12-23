@@ -53,7 +53,7 @@ Pre-conditions:
 Deploy:
 
 ```bash
-cd ~/Documents/workspaces/maintainer-dev
+cd $HOME/code/maintainer-dev
 git pull && git merge master --no-edit && git push
 
 cd watcher/github-build && BRANCH=dev make build upload
