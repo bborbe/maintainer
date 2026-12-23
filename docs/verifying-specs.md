@@ -19,7 +19,7 @@ Rule of thumb: **always rung 1**. Rung 2 if anything in `k8s/` changed or if run
 The `cmd/run-once` binary runs a single poll cycle against real dev Kafka, then exits. It exercises every code path the long-running watcher does, but with no PVC and no scheduled re-poll.
 
 ```bash
-cd ~/Documents/workspaces/maintainer/watcher/github-build/cmd/run-once
+cd $HOME/code/maintainer/watcher/github-build/cmd/run-once
 
 # Default (bborbe/maintainer, watcher defaults):
 make run-once
@@ -36,7 +36,7 @@ What to observe:
 
 - stdout: `cdb_command-object-sender ... successful to develop-agent-task-v1-request with partition 0 offset NNNN` — kafka publish landed
 - `kubectlquant -n dev logs agent-task-controller-0 --since=30s | grep create-task` — controller consumed
-- `~/Documents/Obsidian/OpenClaw/tasks/<UUID5>.md` — vault file materialized with the expected frontmatter
+- `$HOME/vaults/private-agent/tasks/<UUID5>.md` — vault file materialized with the expected frontmatter
 
 Cursor warnings on `/data/cursor.json` are expected (no PVC on host) — non-fatal.
 
