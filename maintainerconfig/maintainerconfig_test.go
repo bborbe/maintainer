@@ -462,7 +462,9 @@ var _ = Describe("DockerBuild fields", func() {
 		// planning step among them — rejects the whole file as invalid_config.
 		cfg, err := maintainerconfig.ParseStrict(
 			ctx,
-			[]byte("dockerBuild:\n  autoBuild: true\n  pushSecret: docker\n  deadlineSeconds: 3600\n"),
+			[]byte(
+				"dockerBuild:\n  autoBuild: true\n  pushSecret: docker\n  deadlineSeconds: 3600\n",
+			),
 		)
 		Expect(err).NotTo(HaveOccurred())
 		Expect(cfg.DockerBuild.AutoBuild).To(BeTrue())
